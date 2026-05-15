@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Project Outage Tool - FINAL</title>
+
+<style>
+body {
+    font-family: Arial;
+    background:#f4f6f9;
+    padding:20px;
+}
+.container {
+    max-width:1000px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+}
+.section {
+    margin-top:20px;
+    padding:15px;
+    background:#f9fafb;
+    border-radius:8px;
+}
+label {
+    display:block;
+    margin-top:10px;
+}
+input, select {
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+}
+h2 { text-align:center; }
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Project Outage Tool (Final Build)</h2>
+
+<div class="section">
+<label>Category</label>
+<select id="category"></select>
+
+<label>SubCategory</label>
+<select id="subcategory"></select>
+
+<label>Disposition</label>
+<select id="status"></select>
+</div>
+
+<div id="extraSection" class="section" style="display:none;">
+
+<h3>Member Details</h3>
+
+<input id="firstName" placeholder="First Name">
+<input id="lastName" placeholder="Last Name">
+
+<label>Date of Birth</label>
+<input id="dob" type="date">
+
+<label>Medicare / Medicaid</label>
+<input id="medicare" type="text">
+
+<label>Plan Type</label>
+<select id="planType"></select>
+
+<label>State</label>
+<select id="state"></select>
+
+<label>Plan Brand</label>
+<select id="planBrand"></select>
+
+<label>PTC</label>
+<input id="ptc" type="date">
+
+</div>
+
+</div>
+
+<script>
+
+// ✅ ✅ ✅ FINAL ROW-BASED DATA ENGINE
+
+const rows = [
+
+////////////////////////////////////////////////
+// SALES ASSISTANCE
+////////////////////////////////////////////////
+
+{cat:"Sales Assistance", sub:"AARP Med Supp", dispo:"Deauthorization"},
+{cat:"Sales Assistance", sub:"AARP Med Supp", dispo:"DVH Escalation"},
+{cat:"Sales Assistance", sub:"AARP Med Supp", dispo:"DVH Inquiry Only"},
+{cat:"Sales Assistance", sub:"AARP Med Supp", dispo:"Provided Premium Information"},
+{cat:"Sales Assistance", sub:"AARP Med Supp", dispo:"Plan Availability & Information"},
+{cat:"Sales Assistance", sub:"AARP Med Supp", dispo:"Referred to Member Services"},
+{cat:"Sales Assistance", sub:"AARP Med Supp", dispo:"Wellness Extras"},
+{cat:"Sales Assistance", sub:"AARP Med Supp", dispo:"Rating and Discount"},
+
+{cat:"Sales Assistance", sub:"Plan Information", dispo:"Provided Plan Availability"},
+{cat:"Sales Assistance", sub:"Plan Information", dispo:"Provided Plan Information"},
+{cat:"Sales Assistance", sub:"Plan Information", dispo:"Provided Premium Information"},
+{cat:"Sales Assistance", sub:"Plan Information", dispo:"Referred to Member Services"},
+
+{cat:"Sales Assistance", sub:"Provider Search", dispo:"Performed/Educated on Provider Search"},
+{cat:"Sales Assistance", sub:"Provider Search", dispo:"Provider Contracting"},
+{cat:"Sales Assistance", sub:"Provider Search", dispo:"Provider Search Unavailable"},
+
+{cat:"Sales Assistance", sub:"Rx Search", dispo:"Performed/Educated on Drug Search"},
+{cat:"Sales Assistance", sub:"Rx Search", dispo:"Performed/Educated on Pharmacy Search"},
+{cat:"Sales Assistance", sub:"Rx Search", dispo:"Rx Search Unavailable"},
+
+////////////////////////////////////////////////
+// STATUS
+////////////////////////////////////////////////
+
+{cat:"Status", sub:"Certifications", dispo:"AHIP"},
+{cat:"Status", sub:"Certifications", dispo:"Appeal Approved"},
+{cat:"Status", sub:"Certifications", dispo:"Appeal Denied"},
+{cat:"Status", sub:"Certifications", dispo:"Technical Issues"},
+
+{cat:"Status", sub:"Commissions", dispo:"1099"},
+{cat:"Status", sub:"Commissions", dispo:"Payment Inquiry"},
+{cat:"Status", sub:"Commissions", dispo:"True Up Inquiry"},
+
+{cat:"Status", sub:"Contracting", dispo:"License Issue"},
+{cat:"Status", sub:"Contracting", dispo:"Writing ID Issue"},
+
+////////////////////////////////////////////////
+// APPLICATION
+////////////////////////////////////////////////
+
+{cat:"Application", sub:"AARP Med Supp", dispo:"Application Status"},
+{cat:"Application", sub:"AARP Med Supp", dispo:"Approved"},
+{cat:"Application", sub:"AARP Med Supp", dispo:"Denied"},
+{cat:"Application", sub:"AARP Med Supp", dispo:"Pending"},
+
+////////////////////////////////////////////////
+// ELIGIBILITY
+////////////////////////////////////////////////
+
+{cat:"Eligibility Verification", sub:"LIS", dispo:"No Coverage"},
+{cat:"Eligibility Verification", sub:"LIS", dispo:"Unable to Verify"},
+{cat:"Eligibility Verification", sub:"LIS", dispo:"Verified LIS Levels"},
+
+{cat:"Eligibility Verification", sub:"Medicaid", dispo:"No Coverage"},
+{cat:"Eligibility Verification", sub:"Medicaid", dispo:"Verified Eligible"},
+{cat:"Eligibility Verification", sub:"Medicaid", dispo:"Verified Not Eligible"}
+
+];
+
+
+// ✅ ELEMENTS
+
+const categoryEl = document.getElementById("category");
+const subEl = document.getElementById("subcategory");
+const statusEl = document.getElementById("status");
+const extraSection = document.getElementById("extraSection");
+
+
+// ✅ LOAD CATEGORY
+
+[...new Set(rows.map(r => r.cat))].forEach(cat=>{
+let o=document.createElement("option");
+o.text=cat;
+categoryEl.add(o);
+});
+
+
+// ✅ CATEGORY CHANGE
+
+categoryEl.addEventListener("change", function(){
+
+subEl.innerHTML="";
+statusEl.innerHTML="";
+extraSection.style.display="none";
+
+let subs = rows.filter(r => r.cat === this.value).map(r => r.sub);
+
+[...new Set(subs)].forEach(sub=>{
+let o=document.createElement("option");
+o.text=sub;
+subEl.add(o);
+});
+
+updateStatus();
+
+});
+
+
+// ✅ SUB CHANGE
+
+subEl.addEventListener("change", updateStatus);
+
+
+// ✅ STATUS (ALWAYS WORKS)
+
+function updateStatus(){
+
+statusEl.innerHTML="";
+
+rows
+.filter(r => r.cat === categoryEl.value && r.sub === subEl.value)
+.forEach(r=>{
+let o=document.createElement("option");
+o.text=r.dispo;
+statusEl.add(o);
+});
+
+}
+
+
+// ✅ DISPOSITION BEHAVIOR
+
+statusEl.addEventListener("change", function(){
+
+let d = this.value;
+
+if(
+categoryEl.value === "Eligibility Verification" ||
+categoryEl.value === "Application" ||
+d.includes("Member Escalation") ||
+d.includes("Plan") ||
+d.includes("Premium")
+){
+extraSection.style.display="block";
+}else{
+extraSection.style.display="none";
+}
+
+});
+
+
+// ✅ PLAN TYPE
+
+["","MAPD","SNP","PDP"].forEach(p=>{
+let o=document.createElement("option");
+o.text=p || "Select Plan Type";
+document.getElementById("planType").add(o);
+});
+
+
+// ✅ PLAN BRAND
+
+["","AARP","UnitedHealthcare"].forEach(p=>{
+let o=document.createElement("option");
+o.text=p || "Select Plan Brand";
+document.getElementById("planBrand").add(o);
+});
+
+
+// ✅ STATES
+
+[
+"AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA",
+"HI","ID","IL","IN","IA","KS","KY","LA","ME","MD",
+"MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ",
+"NM","NY","NC","ND","OH","OK","OR","PA","RI","SC",
+"SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"
+].forEach(s=>{
+let o=document.createElement("option");
+o.text=s;
+document.getElementById("state").add(o);
+});
+
+</script>
+
+</body>
+</html>
+``
